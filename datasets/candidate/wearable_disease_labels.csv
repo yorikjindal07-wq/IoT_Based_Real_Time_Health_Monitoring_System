@@ -1,0 +1,2 @@
+heart_rate,spo2,temperature_c,ecg,disease_label
+# Add one confirmed, consented label per wearable observation. disease_label must be 0 or 1.

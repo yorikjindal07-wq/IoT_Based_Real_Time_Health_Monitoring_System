@@ -1,0 +1,64 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#include <Arduino.h>
+#include <DHT.h>
+
+// Replace these three values before uploading.
+#define WIFI_SSID "Apna varto"
+#define WIFI_PASSWORD "12345678"
+#define UBIDOTS_TOKEN "BBUS-QLKG0adCnP7EuHSDDzEo1aMOnydKPd"
+
+#define DEVICE_LABEL "health_monitor"
+#define ECG_VARIABLE_LABEL "ecg"
+#define LEADS_OFF_VARIABLE_LABEL "leads_off"
+
+#define MQTT_BROKER "industrial.api.ubidots.com"
+#define MQTT_PORT 1883
+#define MQTT_CLIENT_NAME "esp32_health_monitor"
+
+#define NTP_SERVER_1 "pool.ntp.org"
+#define NTP_SERVER_2 "time.nist.gov"
+#define GMT_OFFSET_SECONDS 0
+#define DAYLIGHT_OFFSET_SECONDS 0
+
+// ESP32 ADC1 pins keep working while Wi-Fi is enabled. GPIO34 is input-only and ideal for AD8232 OUT.
+#define ECG_PIN 34
+#define LO_PLUS_PIN 26
+#define LO_MINUS_PIN 27
+
+#define DHT_PIN 4
+#define DHT_TYPE DHT22
+#define DHT22_SAMPLE_INTERVAL_MS 2000
+
+#define MPU6050_SDA_PIN 21
+#define MPU6050_SCL_PIN 22
+#define MPU6050_ADDRESS_PRIMARY 0x68
+#define MPU6050_ADDRESS_SECONDARY 0x69
+#define MAX30102_ADDRESS 0x57
+#define MAX30102_SAMPLE_INTERVAL_MS 10
+#define MAX30102_TEMP_INTERVAL_MS 5000
+#define MAX30102_FINGER_IR_THRESHOLD 50000UL
+#define MAX30102_LED_BRIGHTNESS 0x24
+#define MAX30102_SAMPLE_AVERAGE 4
+#define MAX30102_LED_MODE 2
+#define MAX30102_SAMPLE_RATE 100
+#define MAX30102_PULSE_WIDTH 411
+#define MAX30102_ADC_RANGE 4096
+#define I2C_FREQUENCY_HZ 400000UL
+#define I2C_SENSOR_RETRY_INTERVAL_MS 5000
+#define MPU6050_SAMPLE_INTERVAL_MS 20
+#define MPU6050_FALL_IMPACT_THRESHOLD 25.0f
+
+#define ECG_SAMPLE_RATE_HZ 250
+#define ECG_SAMPLE_INTERVAL_US (1000000UL / ECG_SAMPLE_RATE_HZ)
+#define ECG_PRINT_INTERVAL_MS 250
+#define UBIDOTS_PUBLISH_INTERVAL_MS 1000
+#define WIFI_RECONNECT_INTERVAL_MS 5000
+#define MQTT_RECONNECT_INTERVAL_MS 5000
+#define MQTT_SOCKET_TIMEOUT_SECONDS 3
+
+#define ADC_REFERENCE_VOLTAGE 3.3f
+#define ADC_MAX_COUNTS 4095.0f
+
+#endif

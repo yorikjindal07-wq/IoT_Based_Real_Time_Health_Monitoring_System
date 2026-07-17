@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.packages/
+data/*.db
+datasets/raw/
+datasets/processed/
+ml/artifacts/
+.env
+firmware/include/secrets.h
