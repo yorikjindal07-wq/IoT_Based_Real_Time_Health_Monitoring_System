@@ -1,0 +1,3 @@
+# Install all Python dependencies for the VitalWatch API and ML training tools.
+# Usage: python -m pip install -r requirements.txt
+-r backend/requirements.txt

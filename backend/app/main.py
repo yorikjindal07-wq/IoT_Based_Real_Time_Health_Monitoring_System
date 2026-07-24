@@ -42,6 +42,7 @@ class ReadingIn(BaseModel):
     battery_pct: float | None = Field(default=None, ge=0, le=100)
     systolic_bp: float | None = Field(default=None, ge=50, le=260)
     diastolic_bp: float | None = Field(default=None, ge=30, le=160)
+    blood_pressure_estimated: bool = False
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
 
@@ -215,7 +216,10 @@ def initialise_db() -> None:
           device_id TEXT NOT NULL,
           timestamp TEXT NOT NULL,
           heart_rate REAL, spo2 REAL, temperature_c REAL, ecg REAL,
-          fall_detected INTEGER NOT NULL DEFAULT 0, battery_pct REAL
+          fall_detected INTEGER NOT NULL DEFAULT 0, battery_pct REAL,
+          systolic_bp REAL, diastolic_bp REAL,
+          blood_pressure_estimated INTEGER NOT NULL DEFAULT 0,
+          latitude REAL, longitude REAL
         );
         CREATE INDEX IF NOT EXISTS idx_readings_device_time ON readings(device_id, timestamp DESC);
         CREATE TABLE IF NOT EXISTS alerts (
@@ -247,6 +251,7 @@ def initialise_db() -> None:
         """)
         for statement in (
             "ALTER TABLE readings ADD COLUMN systolic_bp REAL", "ALTER TABLE readings ADD COLUMN diastolic_bp REAL",
+            "ALTER TABLE readings ADD COLUMN blood_pressure_estimated INTEGER NOT NULL DEFAULT 0",
             "ALTER TABLE readings ADD COLUMN latitude REAL", "ALTER TABLE readings ADD COLUMN longitude REAL",
             "ALTER TABLE patients ADD COLUMN family_phone TEXT", "ALTER TABLE patients ADD COLUMN doctor_phone TEXT",
             "ALTER TABLE patients ADD COLUMN profile_photo TEXT",
@@ -312,9 +317,11 @@ def alerts_for(reading: ReadingIn) -> list[dict]:
             alerts.append(("high", "HIGH_TEMPERATURE", f"Temperature is {fahrenheit:.1f} °F (high limit {settings['temperature_high'] * 9 / 5 + 32:.1f} °F)."))
         elif reading.temperature_c <= settings["temperature_low"]:
             alerts.append(("high", "LOW_TEMPERATURE", f"Temperature is {fahrenheit:.1f} °F (low limit {settings['temperature_low'] * 9 / 5 + 32:.1f} °F)."))
-    if (reading.systolic_bp is not None and reading.systolic_bp >= settings["systolic_high"]) or (reading.diastolic_bp is not None and reading.diastolic_bp >= settings["diastolic_high"]):
+    # Derived values are for prototype display only. Only a reading from a
+    # real, validated BP device may produce blood-pressure alerts.
+    if not reading.blood_pressure_estimated and ((reading.systolic_bp is not None and reading.systolic_bp >= settings["systolic_high"]) or (reading.diastolic_bp is not None and reading.diastolic_bp >= settings["diastolic_high"])):
         alerts.append(("high", "HIGH_BLOOD_PRESSURE", "Blood pressure is above the configured safety limit."))
-    if (reading.systolic_bp is not None and reading.systolic_bp <= settings["systolic_low"]) or (reading.diastolic_bp is not None and reading.diastolic_bp <= settings["diastolic_low"]):
+    if not reading.blood_pressure_estimated and ((reading.systolic_bp is not None and reading.systolic_bp <= settings["systolic_low"]) or (reading.diastolic_bp is not None and reading.diastolic_bp <= settings["diastolic_low"])):
         alerts.append(("high", "LOW_BLOOD_PRESSURE", "Blood pressure is below the configured safety limit."))
     return [{"severity": x[0], "code": x[1], "message": x[2]} for x in alerts]
 
@@ -663,8 +670,8 @@ async def ingest_reading(reading: ReadingIn):
     notification_ids: list[int] = []
     recorded_alerts: list[dict] = []
     with db() as connection:
-        connection.execute("""INSERT INTO readings(device_id,timestamp,heart_rate,spo2,temperature_c,ecg,fall_detected,battery_pct,systolic_bp,diastolic_bp,latitude,longitude)
-        VALUES(:device_id,:timestamp,:heart_rate,:spo2,:temperature_c,:ecg,:fall_detected,:battery_pct,:systolic_bp,:diastolic_bp,:latitude,:longitude)""", payload)
+        connection.execute("""INSERT INTO readings(device_id,timestamp,heart_rate,spo2,temperature_c,ecg,fall_detected,battery_pct,systolic_bp,diastolic_bp,blood_pressure_estimated,latitude,longitude)
+        VALUES(:device_id,:timestamp,:heart_rate,:spo2,:temperature_c,:ecg,:fall_detected,:battery_pct,:systolic_bp,:diastolic_bp,:blood_pressure_estimated,:latitude,:longitude)""", payload)
         for alert in generated_alerts:
             # Avoid sending a new SMS every second while one abnormal reading persists.
             duplicate = connection.execute("SELECT 1 FROM alerts WHERE device_id=? AND code=? AND timestamp >= datetime(?, '-5 minutes') LIMIT 1", (reading.device_id, alert["code"], payload["timestamp"])).fetchone()

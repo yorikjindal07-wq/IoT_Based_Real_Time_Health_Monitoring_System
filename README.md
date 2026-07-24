@@ -16,7 +16,7 @@ VitalWatch is a local-first starter system for an ESP32 health wearable. It prov
 ## Start locally
 
 1. Install Python 3.11+ and create a virtual environment.
-2. Install dependencies: `pip install -r backend/requirements.txt`
+2. Install all project dependencies: `python -m pip install -r requirements.txt`
 3. Run: `uvicorn app.main:app --app-dir backend --reload`
 4. Open `http://127.0.0.1:8000`.
 5. In another terminal run the simulator: `python backend/scripts/simulate_device.py`.

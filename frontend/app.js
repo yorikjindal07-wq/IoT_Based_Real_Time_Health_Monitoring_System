@@ -114,7 +114,7 @@ function addAdvancedViews() {
   </style>`);
   const nav = document.querySelector('.sidebar nav');
   const bpPanel = document.querySelector('.bp-panel');
-  if (bpPanel) bpPanel.innerHTML = '<div class="card-top"><span>BLOOD PRESSURE</span><b>LIVE</b></div><div class="bp-dual"><article><div class="bp-unit">SYSTOLIC</div><div class="gauge" id="systolicGauge"><div></div></div><div class="meter-number" id="systolicValue">--<small>mmHg</small></div></article><article><div class="bp-unit">DIASTOLIC</div><div class="gauge" id="diastolicGauge"><div></div></div><div class="meter-number" id="diastolicValue">--<small>mmHg</small></div></article></div><div class="micro-chart" id="bpStatus"><span>Waiting for BP monitor data</span></div>';
+  if (bpPanel) bpPanel.innerHTML = '<div class="card-top"><span>BLOOD PRESSURE</span><b>ESTIMATED</b></div><div class="bp-dual"><article><div class="bp-unit">SYSTOLIC</div><div class="gauge" id="systolicGauge"><div></div></div><div class="meter-number" id="systolicValue">--<small>mmHg</small></div></article><article><div class="bp-unit">DIASTOLIC</div><div class="gauge" id="diastolicGauge"><div></div></div><div class="meter-number" id="diastolicValue">--<small>mmHg</small></div></article></div><div class="micro-chart" id="bpStatus"><span>Waiting for stable heart-rate and SpO₂ data</span></div>';
   [['hrGauge','hr','bpm'],['spo2Gauge','spo2','% SpO2']].forEach(([gaugeId,valueId,unit]) => { const gauge = $(gaugeId), value = $(valueId); if (gauge && value && !gauge.parentElement.querySelector('.meter-number')) { gauge.insertAdjacentElement('afterend', Object.assign(document.createElement('div'), {className:'meter-number'})); const holder = gauge.parentElement.querySelector('.meter-number'); holder.append(value); holder.insertAdjacentHTML('beforeend', `<small>${unit}</small>`); } });
   nav.insertAdjacentHTML('afterbegin', '<button class="nav-link" data-view="history"><i>o</i> Health history</button>');
   document.querySelector('[data-view="history"]').addEventListener('click', event => { event.preventDefault(); showView('history'); });
@@ -156,8 +156,8 @@ renderMeters = function(reading, settings) {
   $('systolicGauge').style.setProperty('--gauge-value', available ? Math.max(0, Math.min(100, systolic / 200 * 100)) : 0);
   $('diastolicGauge').style.setProperty('--gauge-value', available ? Math.max(0, Math.min(100, diastolic / 140 * 100)) : 0);
   $('bpStatus').innerHTML = available
-    ? `<span>${systolic < settings.systolic_low || systolic > settings.systolic_high || diastolic < settings.diastolic_low || diastolic > settings.diastolic_high ? 'Outside configured range' : 'Within configured range'}</span>`
-    : '<span>Waiting for a compatible BP monitor</span>';
+    ? `<span>${reading.blood_pressure_estimated ? 'Prototype estimate — confirm with a cuff; no BP alerts are sent.' : (systolic < settings.systolic_low || systolic > settings.systolic_high || diastolic < settings.diastolic_low || diastolic > settings.diastolic_high ? 'Outside configured range' : 'Within configured range')}</span>`
+    : '<span>Waiting for stable heart-rate and SpO₂ data</span>';
 };
 
 const originalShowLive = showLive;
